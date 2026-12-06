@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INFLUENCE.NETWORK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter Tight','Helvetica Neue',Arial,sans-serif;background:#fff;color:#000;font-size:16px;line-height:1.4;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+::selection{background:#000;color:#fff}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:3000;display:flex;justify-content:space-between;padding:18px 28px;color:#fff;mix-blend-mode:difference;font-size:14px;font-weight:500}
+nav a{color:inherit;text-decoration:none;margin-left:28px}
+nav a.logo{margin:0;font-weight:800;letter-spacing:.02em}
+
+.hero{padding:110px 28px 26px}
+.tag{font-size:13px;color:#6b6b68}
+.mega{font-size:clamp(3.6rem,14.5vw,15rem);line-height:.82;letter-spacing:-.06em;font-weight:800;margin:18px 0 34px -.04em}
+.ph{position:relative;background:#dcdcd8;overflow:hidden}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cap{font-size:12px;color:#6b6b68;padding:8px 28px 0;display:flex;justify-content:space-between}
+.black .cap{color:#9a9a96}
+.black{background:#000;color:#fff}
+
+.intro{display:grid;grid-template-columns:1fr 3fr;gap:28px;padding:90px 28px}
+.intro p{font-size:clamp(1.5rem,3.3vw,3rem);line-height:1.08;letter-spacing:-.03em;font-weight:500}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 0;padding:0}
+
+.steps{padding:90px 28px 70px}
+.steps h2,.sec h2{font-size:clamp(3rem,10vw,10rem);line-height:.84;letter-spacing:-.06em;font-weight:800;margin-bottom:56px}
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #fff}
+.st{padding:22px 22px 40px 22px;border-right:1px solid #333}
+.st:first-child{padding-left:0}.st:last-child{border-right:0}
+.st small{font-size:13px;color:#9a9a96;display:block}
+.st b{display:block;font-size:clamp(3rem,6vw,6rem);letter-spacing:-.06em;line-height:1;margin:18px 0 14px;font-weight:800}
+.st h3{font-size:22px;letter-spacing:-.03em;margin-bottom:10px;font-weight:700}
+.st p{font-size:15px;color:#bdbdb8;max-width:280px}
+
+.stack{display:grid;gap:6px;margin-top:6px}
+.manif p{font-size:clamp(2rem,6.2vw,6.4rem);line-height:.92;letter-spacing:-.05em;font-weight:800;margin-bottom:.35em}
+.manif p span{color:#6b6b68}
+
+.sec{padding:100px 0 0}
+.sec h2{padding:0 28px;margin-bottom:34px}
+.sec .lead{padding:0 28px 50px;font-size:20px;max-width:760px;letter-spacing:-.01em}
+
+.find{display:grid;grid-template-columns:340px 1fr;border-top:1px solid #000}
+.fl{padding:28px;border-right:1px solid #000}
+.fl .sticky{position:sticky;top:64px}
+.grp{margin-bottom:26px}
+.lab{font-size:12px;color:#6b6b68;margin-bottom:10px;text-transform:uppercase;letter-spacing:.08em}
+.row{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:15px}
+.row span{font-size:30px;letter-spacing:-.05em;font-weight:800}
+.hint{font-size:12px;color:#6b6b68;margin:2px 0 6px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:2px;background:#000;outline:none;margin:12px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;background:#000;border:0;border-radius:0;cursor:pointer}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;background:#000;border:0;border-radius:0}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #000;margin-top:8px}
+.seg button{padding:10px 4px;font-size:13px;border-right:1px solid #000;font-weight:500}
+.seg button:last-child{border-right:0}
+.seg button.on,.chip.on,.tgl.on{background:#000;color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid #000;padding:8px 14px;font-size:13px;font-weight:500}
+.sw{display:flex;justify-content:space-between;align-items:center;border:1px solid #000;padding:11px 14px;cursor:pointer;font-size:14px;font-weight:500}
+.sw i{width:34px;height:18px;border:1px solid #000;position:relative}
+.sw i::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;background:#000;transition:.2s}
+.sw.on i::after{left:18px}
+.reset{font-size:13px;text-decoration:underline;text-underline-offset:4px;color:#6b6b68}
+
+.fr{min-width:0}
+.rh{padding:28px 28px 12px;display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.rh h3{font-size:clamp(2.4rem,6vw,5.6rem);line-height:.88;letter-spacing:-.06em;font-weight:800}
+.rh p{font-size:13px;color:#6b6b68}
+.rr{display:grid;grid-template-columns:90px 1.3fr 1.2fr 130px;gap:16px;align-items:center;padding:22px 28px;border-top:1px solid #000;transition:background .15s,color .15s}
+.rr:hover{background:#000;color:#fff}
+.rr.has{cursor:pointer}
+.rr .n{font-size:48px;letter-spacing:-.06em;font-weight:800;line-height:1}
+.rr h4{font-size:clamp(1.4rem,2.6vw,2.4rem);letter-spacing:-.04em;line-height:1;font-weight:800}
+.rr p{font-size:13px;color:#6b6b68;margin-top:4px}
+.rr:hover p,.rr:hover .pm{color:#bdbdb8}
+.pm{font-size:13px;color:#4a4a47;line-height:1.55}
+.sc{text-align:right}
+.sc b{font-size:48px;letter-spacing:-.06em;font-weight:800;line-height:1;display:block}
+.sc small{font-size:12px;text-decoration:underline;text-underline-offset:3px}
+.pb{height:3px;background:#e4e4e0;margin-top:8px}.pb div{height:100%;background:#000}
+.rr:hover .pb{background:#444}.rr:hover .pb div{background:#fff}
+.empty{padding:70px 28px;border-top:1px solid #000;font-size:clamp(2rem,5vw,4rem);letter-spacing:-.05em;font-weight:800;color:#bdbdb8}
+
+.mapg{display:grid;grid-template-columns:420px 1fr;border-top:1px solid #000;border-bottom:1px solid #000}
+.ml{padding:24px 28px;border-right:1px solid #000;display:flex;flex-direction:column;min-height:780px}
+.ml h3{font-size:clamp(2.6rem,5vw,4.6rem);line-height:.88;letter-spacing:-.06em;font-weight:800}
+.ml .d{font-size:13px;color:#6b6b68;margin:10px 0 16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #000;border-bottom:1px solid #000;margin-bottom:16px}
+.stats div{padding:10px 0}.stats small{display:block;font-size:11px;color:#6b6b68;text-transform:uppercase;letter-spacing:.08em}
+.stats b{font-size:26px;letter-spacing:-.05em;font-weight:800}
+.tgs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tgl{border:1px solid #000;padding:5px 11px;font-size:12px;font-weight:500}
+.wts{border-top:1px solid #000;padding-top:12px;margin-bottom:12px}
+.wts label{display:flex;justify-content:space-between;font-size:12px;margin-top:2px}
+.wts input{margin:7px 0}
+.tabs{display:flex;border-bottom:1px solid #000;margin-bottom:10px}
+.tabs button{flex:1;padding:10px 0;font-size:13px;font-weight:500;color:#6b6b68;border-bottom:3px solid transparent}
+.tabs button.on{color:#000;border-bottom-color:#000}
+.lst{overflow-y:auto;max-height:230px}
+.it{padding:10px 0;border-bottom:1px solid #e4e4e0;cursor:pointer}
+.it:hover b{text-decoration:underline}
+.it b{font-size:15px;letter-spacing:-.02em;display:block}.it span{font-size:12px;color:#6b6b68}
+#detail{border-top:1px solid #000;margin-top:12px;padding-top:12px;font-size:13px}
+#detail h4{font-size:24px;letter-spacing:-.04em;font-weight:800;line-height:1}
+.bar{display:grid;grid-template-columns:80px 1fr 28px;gap:8px;align-items:center;font-size:11px;margin-top:6px;text-transform:uppercase;letter-spacing:.06em}
+.bar i{display:block;height:3px;background:#e4e4e0}.bar i b{display:block;height:100%;background:#000}
+.csw{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:16px}
+#map{min-height:780px;height:100%;background:#eee}
+.leaflet-tile-pane{filter:grayscale(1) contrast(1.05)}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{border-radius:0;box-shadow:none;border:1px solid #000;color:#000}
+.leaflet-popup-content{font-family:'Inter Tight',sans-serif;font-size:13px;line-height:1.5}
+.pin{width:30px;height:30px;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;border:2px solid #fff}
+.pin.o{background:#fff;color:#000;border:2px solid #000}
+.pub{width:12px;height:12px;background:#000;border:2px solid #fff}
+.leg{background:#fff;border:1px solid #000;padding:9px 12px;font:12px/1.7 'Inter Tight',sans-serif}
+.leg s{display:inline-block;width:14px;height:10px;margin-right:7px;vertical-align:middle;border:1px solid #000;text-decoration:none}
+.leaflet-control-zoom a{border-radius:0!important;color:#000!important}
+
+footer{background:#000;color:#fff;padding:90px 28px 28px}
+footer .big{font-size:clamp(2.6rem,11.5vw,12rem);letter-spacing:-.06em;line-height:.85;font-weight:800}
+footer .s{display:flex;justify-content:space-between;margin-top:50px;font-size:13px;color:#9a9a96;flex-wrap:wrap;gap:8px}
+
+.rv{opacity:0;transform:translateY(26px);transition:opacity .9s,transform .9s}
+.rv.in{opacity:1;transform:none}
+
+@media(max-width:980px){
+ nav{padding:14px 16px;font-size:13px}nav a{margin-left:14px}
+ .hero{padding:96px 16px 20px}.intro{grid-template-columns:1fr;padding:56px 16px}
+ .duo{grid-template-columns:1fr}.cap{padding:8px 16px 0}
+ .steps{padding:56px 16px}.sgrid{grid-template-columns:1fr 1fr}.st{border-right:0;padding-left:0;border-bottom:1px solid #333}
+ .sec h2,.sec .lead{padding-left:16px;padding-right:16px}
+ .find,.mapg{grid-template-columns:1fr}.fl,.ml{border-right:0;border-bottom:1px solid #000}.fl .sticky{position:static}
+ .ml{min-height:0}#map{min-height:520px}
+ .rr{grid-template-columns:50px 1fr 90px;padding:18px 16px}.rr .pm{display:none}.rr .n{font-size:32px}.sc b{font-size:34px}
+ .rh{padding:20px 16px 10px}footer{padding:60px 16px 20px}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="#top">INFLUENCE.NETWORK</a>
+  <div><a href="#work">Work</a><a href="#find">Site finder</a><a href="#map-sec">Map</a></div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="tag">Soft power · Architecture · Global infrastructure</div>
+  <h1 class="mega">Sites that<br>shift opinion.</h1>
+</header>
+<figure class="ph" style="aspect-ratio:25/9"><img src="images/site-aerial.jpg" alt="Aerial view of the civic center and its surroundings" onerror="this.remove()"></figure>
+<div class="cap"><span>01 — Aerial view</span><span>Hadera</span></div>
+
+<section class="intro" id="work">
+  <div class="tag">About</div>
+  <p class="rv">A network of civic buildings, placed where public opinion is still open. This tool finds the cities, then the land worth building on.</p>
+</section>
+
+<figure class="ph" style="aspect-ratio:25/9"><img src="images/facade-aerial.jpg" alt="Street frontage seen from above" onerror="this.remove()"></figure>
+<div class="cap"><span>02 — Street frontage</span></div>
+<div class="duo" style="margin-top:28px">
+  <div><figure class="ph" style="aspect-ratio:1/1"><img src="images/court.jpg" alt="Covered public court" onerror="this.remove()"></figure><div class="cap"><span>03 — Public court</span></div></div>
+  <div><figure class="ph" style="aspect-ratio:1/1"><img src="images/detail.jpg" alt="Concrete facade detail" onerror="this.remove()"></figure><div class="cap"><span>04 — Facade detail</span></div></div>
+</div>
+
+<section class="black steps" style="margin-top:90px">
+  <h2 class="rv">How to build<br>influence.</h2>
+  <div class="sgrid">
+    <div class="st"><small>Identify</small><b>01</b><h3>Find the friction zone</h3><p>Locate the contested territory: political, cultural, social. Where is public opinion soft enough to move?</p></div>
+    <div class="st"><small>Select</small><b>02</b><h3>Choose your scale</h3><p>A pavilion for a moment. A shopfront for a neighborhood. A civic center for a city that needs an anchor.</p></div>
+    <div class="st"><small>Deploy</small><b>03</b><h3>Plant the structure</h3><p>Build with one design language: porous threshold, collective core, local materials.</p></div>
+    <div class="st"><small>Activate</small><b>04</b><h3>Let the space work</h3><p>The building is the container. What fills it is the argument.</p></div>
+  </div>
+</section>
+
+<div class="stack black" style="padding-top:6px">
+  <div><figure class="ph" style="aspect-ratio:25/9"><img src="images/amphitheater.jpg" alt="Assembly hall with red tiered seating" onerror="this.remove()"></figure><div class="cap"><span>05 — Assembly hall</span></div></div>
+  <div><figure class="ph" style="aspect-ratio:25/9"><img src="images/workshop.jpg" alt="Workshop with tables and 3D printers" onerror="this.remove()"></figure><div class="cap"><span>06 — Workshop</span></div></div>
+  <div style="padding-bottom:6px"><figure class="ph" style="aspect-ratio:16/9;background:#000"><img src="images/model.jpg" alt="Physical model of the building" onerror="this.remove()"></figure><div class="cap"><span>07 — Model</span></div></div>
+</div>
+
+<figure class="ph" style="aspect-ratio:25/9"><img src="images/courtyard.jpg" alt="Courtyard with sports court and trees" onerror="this.remove()"></figure>
+<div class="cap"><span>08 — Courtyard</span></div>
+
+<section class="sec" id="find">
+  <div class="tag" style="padding:0 28px;margin-bottom:12px">Step 01 and 02 — Identify, select</div>
+  <h2>Find the<br>friction zone.</h2>
+  <p class="lead">Set the parameters. The network ranks the cities where influence is still up for grabs.</p>
+  <div class="find">
+    <aside class="fl"><div class="sticky">
+      <div class="grp"><div class="lab">01 Political split</div>
+        <div class="row">Max one-sided margin<span id="vDom">65%</span></div>
+        <div class="hint">Lower means only evenly split cities. Arab cities are outside this filter.</div>
+        <input type="range" id="sDom" min="50" max="90" value="65" step="1"></div>
+      <div class="grp"><div class="lab">02 Demographics</div>
+        <div class="row">Min. birth rate<span id="vBirth">2.5</span></div>
+        <div class="hint">Children per woman. National average 2.9.</div>
+        <input type="range" id="sBirth" min="1.5" max="6" value="2.5" step="0.1">
+        <div class="row" style="margin-top:14px">Min. youth<span id="vYouth">20%</span></div>
+        <div class="hint">Residents under 18.</div>
+        <input type="range" id="sYouth" min="15" max="55" value="20" step="1"></div>
+      <div class="grp"><div class="lab">03 Urban metrics</div>
+        <div class="row">Min. density</div>
+        <div class="seg" id="dens"><button class="on" data-v="0">Any</button><button data-v="4000">Mid</button><button data-v="8000">High</button></div>
+        <div class="row" style="margin-top:16px">Min. city size<span id="vPop">10,000</span></div>
+        <input type="range" id="sPop" min="10000" max="300000" value="10000" step="5000"></div>
+      <div class="grp"><div class="lab">04 Focus</div>
+        <div class="chips" id="focus"><button class="chip" data-v="jewish">Jewish</button><button class="chip" data-v="mixed">Mixed</button></div></div>
+      <div class="grp"><div class="sw" id="arab" onclick="toggleArab()"><span>Include Arab cities</span><i></i></div></div>
+      <button class="reset" onclick="resetAll()">Reset all</button>
+    </div></aside>
+    <main class="fr" id="results"></main>
+  </div>
+</section>
+
+<section class="sec" id="map-sec">
+  <div class="tag" style="padding:0 28px;margin-bottom:12px">Step 03 — Deploy</div>
+  <h2>Map<br>the land.</h2>
+  <div class="mapg">
+    <aside class="ml">
+      <h3 id="mCity">—</h3><div class="d" id="mDesc"></div>
+      <div class="stats" id="mStats"></div>
+      <div class="tgs" id="toggles"></div>
+      <div class="wts" id="wts"></div>
+      <div class="tabs" id="tabs">
+        <button class="on" data-t="sites">Sites</button><button data-t="transit">Transit</button><button data-t="public">Public</button><button data-t="axes">Axes</button>
+      </div>
+      <div class="lst" id="lc"></div>
+      <div id="detail"></div>
+      <div class="csw" id="citySw"></div>
+    </aside>
+    <div id="map"></div>
+  </div>
+</section>
+
+<section class="black manif" style="margin-top:100px">
+  <figure class="ph" style="aspect-ratio:16/9;background:#000"><img src="images/night.jpg" alt="The building at night" onerror="this.remove()"></figure>
+  <div class="cap"><span>09 — Night</span></div>
+  <div style="padding:70px 28px 100px">
+    <p class="rv">Power used to be taken.</p>
+    <p class="rv"><span>Now it is hosted.</span></p>
+    <p class="rv">Whoever builds the room writes the agenda.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="big">INFLUENCE.<br>NETWORK</div>
+  <div class="s"><span>Soft power · Architecture · Global infrastructure</span><span>Demo data. Verify before real-world use.</span></div>
+</footer>
+
+<script>
+const CITIES=[
+ {name:"Tel Aviv-Jaffa",pop:460613,density:8200,type:"mixed",birthRate:1.9,youthPct:18,coalPct:22,dist:"Center"},
+ {name:"Jerusalem",pop:971800,density:7200,type:"mixed",birthRate:3.9,youthPct:38,coalPct:55,dist:"Jerusalem"},
+ {name:"Haifa",pop:289258,density:5100,type:"mixed",birthRate:2.1,youthPct:22,coalPct:38,dist:"North"},
+ {name:"Rishon LeZion",pop:267845,density:5800,type:"jewish",birthRate:2.7,youthPct:25,coalPct:52,dist:"Center"},
+ {name:"Petah Tikva",pop:261034,density:6400,type:"jewish",birthRate:2.9,youthPct:27,coalPct:55,dist:"Center"},
+ {name:"Ashdod",pop:240174,density:5900,type:"jewish",birthRate:3.2,youthPct:30,coalPct:62,dist:"South"},
+ {name:"Netanya",pop:238565,density:6100,type:"jewish",birthRate:2.8,youthPct:26,coalPct:56,dist:"Center"},
+ {name:"Beer Sheva",pop:220174,density:4800,type:"jewish",birthRate:3.0,youthPct:28,coalPct:58,dist:"South"},
+ {name:"Bnei Brak",pop:219260,density:22000,type:"jewish",birthRate:6.8,youthPct:52,coalPct:88,dist:"Center"},
+ {name:"Bat Yam",pop:158000,density:12500,type:"jewish",birthRate:2.3,youthPct:22,coalPct:57,dist:"Center"},
+ {name:"Ramat Gan",pop:165000,density:9800,type:"jewish",birthRate:2.1,youthPct:20,coalPct:44,dist:"Center"},
+ {name:"Ashkelon",pop:155000,density:3900,type:"jewish",birthRate:3.0,youthPct:28,coalPct:65,dist:"South"},
+ {name:"Rehovot",pop:145000,density:5500,type:"jewish",birthRate:2.8,youthPct:27,coalPct:51,dist:"Center"},
+ {name:"Beit Shemesh",pop:131000,density:4800,type:"mixed",birthRate:4.5,youthPct:42,coalPct:72,dist:"Jerusalem"},
+ {name:"Herzliya",pop:101000,density:4200,type:"jewish",birthRate:2.2,youthPct:22,coalPct:36,dist:"Center"},
+ {name:"Kfar Saba",pop:105000,density:5200,type:"jewish",birthRate:2.6,youthPct:26,coalPct:47,dist:"Center"},
+ {name:"Holon",pop:198000,density:9200,type:"jewish",birthRate:2.3,youthPct:22,coalPct:53,dist:"Center"},
+ {name:"Modi'in",pop:112000,density:4100,type:"jewish",birthRate:2.6,youthPct:30,coalPct:40,dist:"Center"},
+ {name:"Lod",pop:85000,density:3800,type:"mixed",birthRate:3.8,youthPct:35,coalPct:58,dist:"Center"},
+ {name:"Ramla",pop:80000,density:3500,type:"mixed",birthRate:3.5,youthPct:34,coalPct:60,dist:"Center"},
+ {name:"Acre",pop:50000,density:3200,type:"mixed",birthRate:3.3,youthPct:33,coalPct:48,dist:"North"},
+ {name:"Hadera",pop:100631,density:3000,type:"jewish",birthRate:3.0,youthPct:24,coalPct:58,dist:"Haifa/Center"},
+ {name:"Rahat",pop:80000,density:3900,type:"arab",birthRate:5.2,youthPct:48,coalPct:null,dist:"South"},
+ {name:"Nazareth",pop:78000,density:4100,type:"arab",birthRate:3.1,youthPct:35,coalPct:null,dist:"North"},
+ {name:"Umm al-Fahm",pop:58000,density:3000,type:"arab",birthRate:3.8,youthPct:40,coalPct:null,dist:"North"},
+ {name:"Afula",pop:58000,density:4100,type:"jewish",birthRate:2.9,youthPct:28,coalPct:63,dist:"North"},
+ {name:"Karmiel",pop:47000,density:3600,type:"jewish",birthRate:2.5,youthPct:26,coalPct:49,dist:"North"},
+ {name:"Nahariya",pop:60000,density:4200,type:"jewish",birthRate:2.4,youthPct:24,coalPct:48,dist:"North"},
+ {name:"Kiryat Gat",pop:62000,density:3600,type:"jewish",birthRate:3.1,youthPct:30,coalPct:64,dist:"South"},
+ {name:"Nes Ziona",pop:59000,density:5200,type:"jewish",birthRate:2.5,youthPct:25,coalPct:46,dist:"Center"},
+ {name:"Ra'anana",pop:80000,density:4800,type:"jewish",birthRate:2.4,youthPct:25,coalPct:41,dist:"Center"},
+ {name:"Givatayim",pop:60000,density:14000,type:"jewish",birthRate:1.9,youthPct:19,coalPct:19,dist:"Center"},
+ {name:"Yavne",pop:52000,density:4600,type:"jewish",birthRate:2.8,youthPct:28,coalPct:55,dist:"Center"},
+ {name:"Sderot",pop:30000,density:3400,type:"jewish",birthRate:3.0,youthPct:30,coalPct:68,dist:"South"},
+ {name:"Netivot",pop:35000,density:2800,type:"jewish",birthRate:3.5,youthPct:35,coalPct:74,dist:"South"}
+];
+
+const CITY_DATA={
+ "Hadera":{lat:32.4340,lng:34.9190,zoom:13,
+  desc:"Concept map. City area, axes and candidate zones are illustrative, not surveyed.",
+  boundary:[[32.4720,34.9000],[32.4720,34.9500],[32.4420,34.9650],[32.4050,34.9500],[32.4000,34.9050],[32.4350,34.8850]],
+  transit:[{lat:32.4440,lng:34.9000,name:"Hadera West Station",sub:"Israel Railways (approx. location)"},{lat:32.4350,lng:34.9230,name:"Central Bus Station",sub:"City and regional lines (approx. location)"}],
+  public:[{lat:32.4340,lng:34.9190,name:"City Hall area",sub:"Civic center (approx. location)"},{lat:32.4370,lng:34.9140,name:"Old market area",sub:"Pedestrian activity (approx. location)"}],
+  axes:[{name:"Route 4 (approx.)",type:"main",coords:[[32.470,34.915],[32.450,34.918],[32.434,34.920],[32.415,34.922],[32.395,34.925]]},
+        {name:"Route 65 (approx.)",type:"main",coords:[[32.432,34.880],[32.434,34.920],[32.440,34.960],[32.445,35.000]]},
+        {name:"Coastal rail (approx.)",type:"pedestrian",coords:[[32.480,34.895],[32.450,34.897],[32.420,34.900],[32.390,34.903]]}],
+  zones:[
+   {name:"Station-adjacent lots",kind:"Rail-side vacant lots",ha:1.4,sw:55,yo:43,gr:3.8,poly:[[32.4455,34.8985],[32.4455,34.9020],[32.4425,34.9025],[32.4420,34.8990]]},
+   {name:"Route 4 south lots",kind:"Former workshops and yards",ha:1.1,sw:58,yo:41,gr:3.6,poly:[[32.4175,34.9210],[32.4175,34.9255],[32.4148,34.9258],[32.4146,34.9215]]},
+   {name:"Eastern industrial zone",kind:"Aging industrial estate",ha:3.2,sw:52,yo:38,gr:3.4,poly:[[32.4325,34.9460],[32.4328,34.9545],[32.4275,34.9550],[32.4272,34.9465]]},
+   {name:"Stream bank yards",kind:"Storage yards on the stream",ha:0.6,sw:61,yo:36,gr:2.7,poly:[[32.4430,34.9315],[32.4430,34.9345],[32.4412,34.9348],[32.4410,34.9318]]},
+   {name:"Old market area",kind:"Vacant market grounds",ha:0.25,sw:47,yo:33,gr:2.1,poly:[[32.4376,34.9132],[32.4376,34.9150],[32.4364,34.9151],[32.4363,34.9133]]},
+   {name:"Northern warehouses",kind:"Logistics and cold storage",ha:2.1,sw:44,yo:35,gr:3.0,poly:[[32.4620,34.9145],[32.4622,34.9195],[32.4585,34.9198],[32.4583,34.9148]]},
+   {name:"Quarry edge",kind:"Disused quarry margin",ha:4.0,sw:63,yo:37,gr:3.3,poly:[[32.4275,34.9365],[32.4278,34.9440],[32.4225,34.9442],[32.4222,34.9368]]}
+  ]},
+ "Rehovot":{lat:31.8928,lng:34.8113,zoom:14,
+  desc:"Central city. Research hub near the Weizmann Institute.",
+  transit:[{lat:31.8932,lng:34.8078,name:"Rehovot Train Station",sub:"Israel Railways main station"},{lat:31.8888,lng:34.8098,name:"Central Bus Station",sub:"City and regional lines"},{lat:31.8950,lng:34.8120,name:"Bus stop, Herzl Blvd.",sub:"Main city axis"}],
+  public:[{lat:31.8960,lng:34.8140,name:"Rehovot City Hall",sub:"Civic center and main plaza"},{lat:31.8910,lng:34.8090,name:"Weizmann Institute",sub:"Research landmark"},{lat:31.8945,lng:34.8155,name:"Mann Auditorium",sub:"Cultural center"},{lat:31.8880,lng:34.8110,name:"Central Market",sub:"Commercial hub"}],
+  axes:[{name:"Herzl Blvd.",type:"main",coords:[[31.8900,34.8060],[31.8920,34.8090],[31.8940,34.8115],[31.8960,34.8140]]},
+        {name:"Weizmann St.",type:"main",coords:[[31.8870,34.8050],[31.8890,34.8075],[31.8910,34.8095]]},
+        {name:"Ben Gurion Blvd.",type:"pedestrian",coords:[[31.8880,34.8120],[31.8900,34.8130],[31.8920,34.8140]]}],
+  optimal:[{lat:31.8932,lng:34.8090,name:"Train Station, Herzl Blvd.",reason:"Train 80m. Bus hub. Main commercial axis."},{lat:31.8945,lng:34.8130,name:"City Hall plaza",reason:"Civic center. Cultural hall 200m. Pedestrian axis."}]},
+ "Kfar Saba":{lat:32.1789,lng:34.9076,zoom:14,
+  desc:"Central city. Growing suburb with a strong commercial center.",
+  transit:[{lat:32.1740,lng:34.9065,name:"Kfar Saba–Qalqilya Station",sub:"Israel Railways, direct to Tel Aviv"},{lat:32.1790,lng:34.9080,name:"Central Bus Station",sub:"Regional and city lines"},{lat:32.1810,lng:34.9095,name:"Bus stop, Weizmann St.",sub:"Main shopping street"}],
+  public:[{lat:32.1800,lng:34.9090,name:"Kfar Saba City Hall",sub:"Civic center and main plaza"},{lat:32.1815,lng:34.9100,name:"Cultural Center",sub:"Theater and exhibitions"},{lat:32.1785,lng:34.9070,name:"Weizmann St. Mall",sub:"Pedestrian spine"},{lat:32.1830,lng:34.9085,name:"Meir Medical Center",sub:"Major hospital"}],
+  axes:[{name:"Weizmann St.",type:"main",coords:[[32.1770,34.9055],[32.1785,34.9070],[32.1800,34.9085],[32.1815,34.9100]]},
+        {name:"Rothschild Blvd.",type:"main",coords:[[32.1750,34.9045],[32.1765,34.9060],[32.1780,34.9075]]},
+        {name:"HaMasger St.",type:"pedestrian",coords:[[32.1790,34.9095],[32.1800,34.9090],[32.1810,34.9085]]}],
+  optimal:[{lat:32.1795,lng:34.9085,name:"Weizmann St., City Hall axis",reason:"City hall. Main pedestrian spine. Commercial zoning."},{lat:32.1742,lng:34.9063,name:"Train Station area",reason:"Train 0m. Bus hub. Grey zoning. High footfall."}]},
+ "Nazareth":{lat:32.6996,lng:35.3035,zoom:14,
+  desc:"Arab city. Cultural capital of Arab Israel and pilgrimage hub.",
+  transit:[{lat:32.7010,lng:35.2980,name:"Central Bus Station",sub:"All regional lines"},{lat:32.6990,lng:35.3020,name:"Bus stop, City Center",sub:"Near the Old City and market"},{lat:32.6960,lng:35.3060,name:"Bus stop, South Nazareth",sub:"Near pilgrimage sites"}],
+  public:[{lat:32.7005,lng:35.2975,name:"Nazareth Municipality",sub:"Civic center"},{lat:32.6972,lng:35.3033,name:"Basilica of the Annunciation",sub:"Pilgrimage hub"},{lat:32.7000,lng:35.3010,name:"Old City Market",sub:"High footfall"},{lat:32.6995,lng:35.3050,name:"Cultural Center",sub:"Events and community"}],
+  axes:[{name:"Paul VI St.",type:"main",coords:[[32.7010,35.2980],[32.7005,35.2990],[32.6998,35.3005],[32.6990,35.3020],[32.6980,35.3030],[32.6972,35.3033]]},
+        {name:"Al-Bishara St.",type:"pedestrian",coords:[[32.6985,35.3025],[32.6978,35.3030],[32.6972,35.3033]]},
+        {name:"Old Market lane",type:"pedestrian",coords:[[32.7000,35.3005],[32.6995,35.3015],[32.6990,35.3020]]}],
+  optimal:[{lat:32.6990,lng:35.3018,name:"Annunciation Basilica axis",reason:"Bus 200m. Tourist hub. Market. Pedestrian spine."},{lat:32.7004,lng:35.2979,name:"Municipality, Bus Station",reason:"Bus 30m. Civic center. Main axis. Commercial zoning."}]}
+};
+
+const S={dom:65,birth:2.5,youth:20,pop:10000,dens:0,focus:new Set(),arab:false};
+const $=id=>document.getElementById(id);
+const TL={jewish:'Jewish',mixed:'Mixed',arab:'Arab'};
+const DL=d=>d<4000?'Low':d<8000?'Mid':'High';
+const enc=encodeURIComponent,dec=decodeURIComponent;
+
+function score(c){
+  let s=0;
+  s+=c.coalPct!==null?Math.max(0,(25-Math.abs(c.coalPct-50))/25)*25:15;
+  s+=Math.min(c.birthRate/Math.max(S.birth,.1),1.5)/1.5*20;
+  s+=Math.min(c.youthPct/Math.max(S.youth,1),1.5)/1.5*20;
+  s+=(S.dens===0?1:Math.min(c.density/(S.dens===4000?8000:15000),1))*20;
+  s+=Math.min(c.pop/Math.max(S.pop,1),1.5)/1.5*15;
+  if(S.focus.size&&S.focus.has(c.type))s+=10;
+  return Math.min(Math.round(s),100);
+}
+
+function render(){
+  const list=CITIES.filter(c=>{
+    if(c.type==='arab'&&!S.arab)return false;
+    if(c.coalPct!==null&&Math.max(c.coalPct,100-c.coalPct)>S.dom)return false;
+    return c.birthRate>=S.birth&&c.youthPct>=S.youth&&c.density>=S.dens&&c.pop>=S.pop;
+  }).map(c=>({...c,score:score(c)})).sort((a,b)=>b.score-a.score);
+  const head=`<div class="rh"><h3>${list.length} zones<br>found.</h3><p>Sorted by match score${S.focus.size?' · Focus: '+[...S.focus].map(f=>TL[f]).join(', '):''}</p></div>`;
+  if(!list.length){$('results').innerHTML=head+'<div class="empty">No match. Loosen a filter.</div>';return}
+  $('results').innerHTML=head+list.map((c,i)=>{
+    const has=!!CITY_DATA[c.name];
+    const pol=c.coalPct!==null?`Coalition ${c.coalPct}% / Opp. ${100-c.coalPct}%`:'Outside political filter';
+    return `<div class="rr${has?' has':''}" ${has?`data-c="${enc(c.name)}"`:''}>
+      <div class="n">${String(i+1).padStart(2,'0')}</div>
+      <div><h4>${c.name}</h4><p>${c.dist} · ${TL[c.type]} · ${(c.pop/1000).toFixed(0)}K</p></div>
+      <div class="pm">Birth ${c.birthRate.toFixed(1)} · Youth ${c.youthPct}% · ${DL(c.density)} density<br>${pol}</div>
+      <div class="sc"><b>${c.score}</b><small>${has?'Open map →':'No map data'}</small><div class="pb"><div style="width:${c.score}%"></div></div></div>
+    </div>`}).join('');
+  document.querySelectorAll('.rr.has').forEach(el=>el.onclick=()=>goCity(dec(el.dataset.c)));
+}
+
+function bind(id,key,out,fmt){$(id).addEventListener('input',e=>{S[key]=parseFloat(e.target.value);$(out).textContent=fmt(S[key]);render()})}
+bind('sDom','dom','vDom',v=>v+'%');bind('sBirth','birth','vBirth',v=>v.toFixed(1));
+bind('sYouth','youth','vYouth',v=>v+'%');bind('sPop','pop','vPop',v=>v.toLocaleString());
+document.querySelectorAll('#dens button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#dens button').forEach(x=>x.classList.remove('on'));b.classList.add('on');S.dens=+b.dataset.v;render()});
+document.querySelectorAll('#focus .chip').forEach(b=>b.onclick=()=>{
+  const v=b.dataset.v;S.focus.has(v)?S.focus.delete(v):S.focus.add(v);b.classList.toggle('on');render()});
+function toggleArab(){S.arab=!S.arab;$('arab').classList.toggle('on',S.arab);render()}
+function resetAll(){
+  Object.assign(S,{dom:65,birth:2.5,youth:20,pop:10000,dens:0,arab:false});S.focus.clear();
+  $('sDom').value=65;$('sBirth').value=2.5;$('sYouth').value=20;$('sPop').value=10000;
+  $('vDom').textContent='65%';$('vBirth').textContent='2.5';$('vYouth').textContent='20%';$('vPop').textContent='10,000';
+  document.querySelectorAll('#dens button').forEach((x,i)=>x.classList.toggle('on',i===0));
+  document.querySelectorAll('#focus .chip').forEach(x=>x.classList.remove('on'));
+  $('arab').classList.remove('on');render();
+}
+
+/* ---------- Map ---------- */
+let map=null,layers={},cur=null,tab='sites',sel=null,ranked=[];
+const W={sw:30,yo:25,gr:25,px:20};
+const clamp=v=>Math.max(0,Math.min(100,v));
+const typ=ha=>ha<0.3?'Pavilion':ha<=1.5?'Shopfront':'Civic center';
+
+function cent(poly){let a=0,b=0;poly.forEach(p=>{a+=p[0];b+=p[1]});return[a/poly.length,b/poly.length]}
+function dSeg(p,a,b){
+  const A=[(a[0]-p[0])*111,(a[1]-p[1])*94],B=[(b[0]-p[0])*111,(b[1]-p[1])*94],dx=B[0]-A[0],dy=B[1]-A[1];
+  let t=-(A[0]*dx+A[1]*dy)/(dx*dx+dy*dy);t=Math.max(0,Math.min(1,t));
+  return Math.hypot(A[0]+t*dx,A[1]+t*dy);
+}
+function access(z,d){
+  const c=cent(z.poly);z.c=c;
+  z.dc=Math.hypot((c[0]-d.lat)*111,(c[1]-d.lng)*94);
+  let da=1e9;d.axes.forEach(a=>{for(let i=0;i<a.coords.length-1;i++)da=Math.min(da,dSeg(c,a.coords[i],a.coords[i+1]))});
+  z.da=da;
+  return clamp(100-100*(0.6*z.dc/5+0.4*da/1.2));
+}
+function scoreZones(d){
+  const tot=W.sw+W.yo+W.gr+W.px||1;
+  d.zones.forEach(z=>{
+    if(z.px===undefined)z.px=access(z,d);
+    z.f=[clamp(z.sw),clamp((z.yo-20)*100/30),clamp(z.gr*100/4),z.px];
+    z.s=(W.sw*z.f[0]+W.yo*z.f[1]+W.gr*z.f[2]+W.px*z.f[3])/tot;
+  });
+  ranked=d.zones.slice().sort((a,b)=>b.s-a.s);
+  ranked.forEach((z,i)=>z.r=i+1);
+}
+function drawZones(d){
+  scoreZones(d);
+  if(layers.sites)map.removeLayer(layers.sites);
+  const g=L.layerGroup();
+  d.zones.forEach(z=>{
+    const top=z.r<=3;
+    z.layer=L.polygon(z.poly,{color:'#000',weight:top?3:1.5,fillColor:'#000',fillOpacity:top?.6:z.r<=5?.3:.14}).on('click',()=>selZone(z.id)).addTo(g);
+    L.marker(z.c,{interactive:false,icon:L.divIcon({className:'',html:`<div class="pin${top?'':' o'}">${z.r}</div>`,iconSize:[30,30],iconAnchor:[15,15]})}).addTo(g);
+  });
+  layers.sites=g;
+  const t=document.querySelector('#toggles [data-l=sites]');
+  if(!t||t.classList.contains('on'))g.addTo(map);
+}
+function detail(id){
+  const d=CITY_DATA[cur],z=d.zones[id];
+  const lab=['Swing vote','Youth','Growth','Access'];
+  $('detail').innerHTML=`<h4>${z.r}. ${z.name}</h4>
+   <div style="color:#6b6b68;margin:5px 0 8px">${z.kind} · ${z.ha} ha · ${typ(z.ha)} · ${z.dc.toFixed(1)} km from center</div>
+   <div style="font-size:32px;font-weight:800;letter-spacing:-.05em;line-height:1">${Math.round(z.s)}<span style="font-size:12px;font-weight:500;letter-spacing:0"> / 100</span></div>`+
+   z.f.map((v,k)=>`<div class="bar"><span>${lab[k]}</span><i><b style="width:${Math.round(v)}%"></b></i><span>${Math.round(v)}</span></div>`).join('')+
+   `<div style="margin-top:10px;font-size:12px;color:#6b6b68">Concept zone. Boundaries and values are illustrative.</div>`;
+}
+function selZone(id){
+  const d=CITY_DATA[cur];sel=id;
+  map.fitBounds(d.zones[id].layer.getBounds(),{maxZoom:16,padding:[70,70]});
+  detail(id);
+}
+function wtsUI(d){
+  const box=$('wts');
+  if(!d.zones){box.innerHTML='';$('detail').innerHTML='';return}
+  const defs=[['sw','Swing vote'],['yo','Youth'],['gr','Growth'],['px','Access']];
+  box.innerHTML='<div class="lab">Weights</div>'+defs.map(x=>`<label>${x[1]}<b id="wv-${x[0]}">${W[x[0]]}</b></label><input type="range" min="0" max="100" step="5" value="${W[x[0]]}" data-k="${x[0]}">`).join('');
+  box.querySelectorAll('input').forEach(i=>i.oninput=()=>{
+    W[i.dataset.k]=+i.value;$('wv-'+i.dataset.k).textContent=i.value;
+    drawZones(d);showTab(tab);if(sel!==null)detail(sel);
+  });
+}
+
+function goCity(n){loadCity(n);$('map-sec').scrollIntoView({behavior:'smooth'})}
+function loadCity(name){
+  const d=CITY_DATA[name];if(!d)return;cur=name;sel=null;
+  if(!map){
+    map=L.map('map',{scrollWheelZoom:false});
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:19,attribution:'© OpenStreetMap © CARTO'}).addTo(map);
+    const lg=L.control({position:'bottomleft'});
+    lg.onAdd=()=>{const e=L.DomUtil.create('div','leg');
+      e.innerHTML='<s style="background:#000"></s>Top 3 zones<br><s style="background:#999"></s>Mid zones<br><s style="background:#eee"></s>Lower zones<br><s style="border-style:dashed;background:#fff"></s>City area (concept)';return e};
+    lg.addTo(map);
+  }
+  map.setView([d.lat,d.lng],d.zoom);
+  Object.values(layers).forEach(g=>map.removeLayer(g));layers={};
+  const pop=p=>`<b>${p.name}</b><br>${p.sub||p.reason||''}`;
+  const tg=L.layerGroup();
+  d.transit.forEach(p=>{
+    L.circle([p.lat,p.lng],{radius:100,color:'#000',fillColor:'#000',fillOpacity:.07,weight:1,interactive:false}).addTo(tg);
+    L.circleMarker([p.lat,p.lng],{radius:7,color:'#000',fillColor:'#fff',fillOpacity:1,weight:3}).bindPopup(pop(p)).addTo(tg)});
+  layers.transit=tg.addTo(map);
+  const pg=L.layerGroup();
+  d.public.forEach(p=>L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html:'<div class="pub"></div>',iconSize:[16,16],iconAnchor:[8,8]})}).bindPopup(pop(p)).addTo(pg));
+  layers.public=pg.addTo(map);
+  const ag=L.layerGroup();
+  d.axes.forEach(a=>L.polyline(a.coords,{color:'#000',weight:a.type==='main'?5:3,opacity:a.type==='main'?.85:.7,dashArray:a.type==='pedestrian'?'2 8':null}).bindPopup(`<b>${a.name}</b><br>${a.type} axis`).addTo(ag));
+  layers.axes=ag.addTo(map);
+  if(d.boundary){
+    layers.city=L.layerGroup([
+      L.polygon(d.boundary,{color:'#000',weight:1.5,dashArray:'6 6',fill:false,interactive:false}),
+      L.circle([d.lat,d.lng],{radius:2000,color:'#000',weight:1,dashArray:'2 6',fill:false,interactive:false})
+    ]).addTo(map);
+  }
+  const toggles=[['sites',d.zones?'Zones':'Sites'],['transit','Transit'],['public','Public'],['axes','Axes']];
+  if(d.boundary)toggles.push(['city','City area']);
+  $('toggles').innerHTML=toggles.map(t=>`<button class="tgl on" data-l="${t[0]}">${t[1]}</button>`).join('');
+  if(d.zones){d.zones.forEach((z,i)=>z.id=i);drawZones(d)}
+  else{
+    const og=L.layerGroup();
+    d.optimal.forEach((o,i)=>L.marker([o.lat,o.lng],{icon:L.divIcon({className:'',html:`<div class="pin">${i+1}</div>`,iconSize:[30,30],iconAnchor:[15,15]}),zIndexOffset:1000}).bindPopup(pop(o)).addTo(og));
+    layers.sites=og.addTo(map);
+  }
+  document.querySelectorAll('#toggles .tgl').forEach(b=>b.onclick=()=>{
+    const on=b.classList.toggle('on'),l=b.dataset.l;on?layers[l].addTo(map):map.removeLayer(layers[l])});
+
+  const base=CITIES.find(c=>c.name===name)||{};
+  $('mCity').innerHTML=name.replace(' ','<br>');$('mDesc').textContent=d.desc;
+  $('mStats').innerHTML=`<div><small>Birth</small><b>${base.birthRate??'—'}</b></div><div><small>Youth</small><b>${base.youthPct??'—'}%</b></div><div><small>Pop.</small><b>${base.pop?(base.pop/1000).toFixed(0)+'K':'—'}</b></div>`;
+  $('citySw').innerHTML=Object.keys(CITY_DATA).map(n=>`<button class="tgl${n===name?' on':''}" data-c="${enc(n)}">${n}</button>`).join('');
+  document.querySelectorAll('#citySw .tgl').forEach(b=>b.onclick=()=>loadCity(dec(b.dataset.c)));
+  wtsUI(d);$('detail').innerHTML=d.zones?'<div style="color:#6b6b68">Select a zone on the map or in the list.</div>':'';
+  showTab(tab);setTimeout(()=>map.invalidateSize(),200);
+}
+function showTab(t){
+  tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  const d=CITY_DATA[cur];if(!d)return;
+  const f=(p,pre)=>`<div class="it" onclick="map.setView([${p.lat},${p.lng}],17)"><b>${pre||''}${p.name}</b><span>${p.sub||p.reason}</span></div>`;
+  if(t==='sites'){
+    $('lc').innerHTML=d.zones?ranked.map(z=>`<div class="it" onclick="selZone(${z.id})"><b>${z.r}. ${z.name}</b><span>${z.kind} · ${z.ha} ha · score ${Math.round(z.s)}</span></div>`).join(''):d.optimal.map((o,i)=>f(o,(i+1)+'. ')).join('');
+  }else if(t==='transit')$('lc').innerHTML=d.transit.map(p=>f(p)).join('');
+  else if(t==='public')$('lc').innerHTML=d.public.map(p=>f(p)).join('');
+  else $('lc').innerHTML=d.axes.map(a=>`<div class="it" onclick="map.setView([${a.coords[0][0]},${a.coords[0][1]}],16)"><b>${a.name}</b><span>${a.type} axis</span></div>`).join('');
+}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+
+render();
+loadCity('Hadera');
+</script>
+</body>
+</html>
