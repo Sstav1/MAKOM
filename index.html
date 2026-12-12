@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INFLUENCE.NETWORK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter Tight','Helvetica Neue',Arial,sans-serif;background:#fff;color:#000;font-size:16px;line-height:1.4;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+::selection{background:#000;color:#fff}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:3000;display:flex;justify-content:space-between;padding:18px 28px;color:#fff;mix-blend-mode:difference;font-size:14px;font-weight:500}
+nav a{color:inherit;text-decoration:none;margin-left:28px}
+nav a.logo{margin:0;font-weight:800;letter-spacing:.02em}
+
+.hero{padding:110px 28px 26px}
+.tag{font-size:13px;color:#6b6b68}
+.mega{font-size:clamp(3.6rem,14.5vw,15rem);line-height:.82;letter-spacing:-.06em;font-weight:800;margin:18px 0 34px -.04em}
+.ph{position:relative;background:#dcdcd8;overflow:hidden}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cap{font-size:12px;color:#6b6b68;padding:8px 28px 0;display:flex;justify-content:space-between}
+.black .cap{color:#9a9a96}
+.black{background:#000;color:#fff}
+
+.intro{display:grid;grid-template-columns:1fr 3fr;gap:28px;padding:90px 28px}
+.intro p{font-size:clamp(1.5rem,3.3vw,3rem);line-height:1.08;letter-spacing:-.03em;font-weight:500}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 0;padding:0}
+
+.steps{padding:90px 28px 70px}
+.steps h2,.sec h2{font-size:clamp(3rem,10vw,10rem);line-height:.84;letter-spacing:-.06em;font-weight:800;margin-bottom:56px}
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #fff}
+.st{padding:22px 22px 40px 22px;border-right:1px solid #333}
+.st:first-child{padding-left:0}.st:last-child{border-right:0}
+.st small{font-size:13px;color:#9a9a96;display:block}
+.st b{display:block;font-size:clamp(3rem,6vw,6rem);letter-spacing:-.06em;line-height:1;margin:18px 0 14px;font-weight:800}
+.st h3{font-size:22px;letter-spacing:-.03em;margin-bottom:10px;font-weight:700}
+.st p{font-size:15px;color:#bdbdb8;max-width:280px}
+
+.stack{display:grid;gap:6px;margin-top:6px}
+.manif p{font-size:clamp(2rem,6.2vw,6.4rem);line-height:.92;letter-spacing:-.05em;font-weight:800;margin-bottom:.35em}
+.manif p span{color:#6b6b68}
+
+.sec{padding:100px 0 0}
+.sec h2{padding:0 28px;margin-bottom:34px}
+.sec .lead{padding:0 28px 50px;font-size:20px;max-width:760px;letter-spacing:-.01em}
+
+.find{display:grid;grid-template-columns:340px 1fr;border-top:1px solid #000}
+.fl{padding:28px;border-right:1px solid #000}
+.fl .sticky{position:sticky;top:64px}
+.grp{margin-bottom:26px}
+.lab{font-size:12px;color:#6b6b68;margin-bottom:10px;text-transform:uppercase;letter-spacing:.08em}
+.row{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:15px}
+.row span{font-size:30px;letter-spacing:-.05em;font-weight:800}
+.hint{font-size:12px;color:#6b6b68;margin:2px 0 6px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:2px;background:#000;outline:none;margin:12px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;background:#000;border:0;border-radius:0;cursor:pointer}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;background:#000;border:0;border-radius:0}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #000;margin-top:8px}
+.seg button{padding:10px 4px;font-size:13px;border-right:1px solid #000;font-weight:500}
+.seg button:last-child{border-right:0}
+.seg button.on,.tgl.on{background:#000;color:#fff}
+.reset{font-size:13px;text-decoration:underline;text-underline-offset:4px;color:#6b6b68}
+
+.fr{min-width:0}
+.rh{padding:28px 28px 12px;display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.rh h3{font-size:clamp(2.4rem,6vw,5.6rem);line-height:.88;letter-spacing:-.06em;font-weight:800}
+.rh p{font-size:13px;color:#6b6b68}
+.rr{display:grid;grid-template-columns:90px 1.3fr 1.2fr 130px;gap:16px;align-items:center;padding:22px 28px;border-top:1px solid #000;transition:background .15s,color .15s}
+.rr:hover{background:#000;color:#fff}
+.rr.has{cursor:pointer}
+.rr .n{font-size:48px;letter-spacing:-.06em;font-weight:800;line-height:1}
+.rr h4{font-size:clamp(1.4rem,2.6vw,2.4rem);letter-spacing:-.04em;line-height:1;font-weight:800}
+.rr p{font-size:13px;color:#6b6b68;margin-top:4px}
+.rr:hover p,.rr:hover .pm{color:#bdbdb8}
+.pm{font-size:13px;color:#4a4a47;line-height:1.55}
+.sc{text-align:right}
+.sc b{font-size:48px;letter-spacing:-.06em;font-weight:800;line-height:1;display:block}
+.sc small{font-size:12px;text-decoration:underline;text-underline-offset:3px}
+.pb{height:3px;background:#e4e4e0;margin-top:8px}.pb div{height:100%;background:#000}
+.rr:hover .pb{background:#444}.rr:hover .pb div{background:#fff}
+.empty{padding:70px 28px;border-top:1px solid #000;font-size:clamp(2rem,5vw,4rem);letter-spacing:-.05em;font-weight:800;color:#bdbdb8}
+
+.mapg{display:grid;grid-template-columns:430px 1fr;border-top:1px solid #000;border-bottom:1px solid #000}
+.ml{padding:24px 28px;border-right:1px solid #000;display:flex;flex-direction:column;min-height:900px}
+.ml h3{font-size:clamp(2.6rem,5vw,4.6rem);line-height:.88;letter-spacing:-.06em;font-weight:800}
+.ml .d{font-size:13px;color:#6b6b68;margin:10px 0 16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #000;border-bottom:1px solid #000;margin-bottom:16px}
+.stats div{padding:10px 0}.stats small{display:block;font-size:11px;color:#6b6b68;text-transform:uppercase;letter-spacing:.08em}
+.stats b{font-size:26px;letter-spacing:-.05em;font-weight:800}
+.tgs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tgl,.lk{border:1px solid #000;padding:5px 11px;font-size:12px;font-weight:500;color:#000;text-decoration:none;display:inline-block}
+.lk:hover{background:#000;color:#fff}
+.wts{border-top:1px solid #000;padding-top:12px;margin-bottom:12px}
+.wts label{display:flex;justify-content:space-between;font-size:12px;margin-top:2px}
+.wts input{margin:7px 0}
+.tabs{display:flex;border-bottom:1px solid #000;margin-bottom:10px}
+.tabs button{flex:1;padding:10px 0;font-size:13px;font-weight:500;color:#6b6b68;border-bottom:3px solid transparent}
+.tabs button.on{color:#000;border-bottom-color:#000}
+.lst{overflow-y:auto;max-height:230px}
+.it{padding:10px 0;border-bottom:1px solid #e4e4e0;cursor:pointer}
+.it:hover b{text-decoration:underline}
+.it b{font-size:15px;letter-spacing:-.02em;display:block}.it span{font-size:12px;color:#6b6b68}
+.it.off{opacity:.45}
+#detail{border-top:1px solid #000;margin-top:12px;padding-top:12px;font-size:13px}
+#detail h4{font-size:24px;letter-spacing:-.04em;font-weight:800;line-height:1}
+.bar{display:grid;grid-template-columns:84px 1fr 28px;gap:8px;align-items:center;font-size:11px;margin-top:6px;text-transform:uppercase;letter-spacing:.06em}
+.bar i{display:block;height:3px;background:#e4e4e0}.bar i b{display:block;height:100%;background:#000}
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#000;border:1px solid #000;margin-top:12px}
+.dg div{background:#fff;padding:8px 10px}.dg small{display:block;font-size:10px;color:#6b6b68;text-transform:uppercase;letter-spacing:.08em}
+.dg b{font-size:18px;letter-spacing:-.04em;font-weight:800}
+.csw{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:16px}
+#map{min-height:900px;height:100%;background:#eee}
+#map:not(.aerial) .leaflet-tile-pane{filter:grayscale(1) contrast(1.05)}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{border-radius:0;box-shadow:none;border:1px solid #000;color:#000}
+.leaflet-popup-content{font-family:'Inter Tight',sans-serif;font-size:13px;line-height:1.5}
+.pin{width:30px;height:30px;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;border:2px solid #fff}
+.pin.o{background:#fff;color:#000;border:2px solid #000}
+.pub{width:12px;height:12px;background:#000;border:2px solid #fff}
+.leg{background:#fff;border:1px solid #000;padding:9px 12px;font:12px/1.7 'Inter Tight',sans-serif}
+.leg s{display:inline-block;width:14px;height:10px;margin-right:7px;vertical-align:middle;border:1px solid #000;text-decoration:none}
+.leaflet-control-zoom a{border-radius:0!important;color:#000!important}
+
+.dtb{background:#fff;border:1px solid #000;width:160px;font-family:'Inter Tight',sans-serif}
+.dtb .dh{padding:8px 10px;border-bottom:1px solid #000;font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:11px}
+.dtb button,.dtb select{display:block;width:100%;text-align:left;padding:8px 10px;border:0;border-bottom:1px solid #e4e4e0;background:#fff;font:500 13px 'Inter Tight',sans-serif;cursor:pointer;color:#000;border-radius:0}
+.dtb button:hover{background:#eee}
+.dtb button.on{background:#000;color:#fff}
+.dtb #dst{padding:8px 10px;font-size:11px;color:#6b6b68;line-height:1.4;border-top:1px solid #000}
+.dtb .two{display:grid;grid-template-columns:1fr 1fr}
+.dtb .two button+button{border-left:1px solid #e4e4e0}
+.dlab{background:#000;color:#fff;font:700 12px 'Inter Tight',sans-serif;padding:3px 7px;white-space:nowrap;display:inline-block;transform:translate(8px,-26px)}
+#map.drawing,#map.drawing.leaflet-grab,#map.drawing.leaflet-drag-target{cursor:crosshair!important}
+#map.drawing .leaflet-interactive{pointer-events:none!important}
+
+footer{background:#000;color:#fff;padding:90px 28px 28px}
+footer .big{font-size:clamp(2.6rem,11.5vw,12rem);letter-spacing:-.06em;line-height:.85;font-weight:800}
+footer .s{display:flex;justify-content:space-between;margin-top:50px;font-size:13px;color:#9a9a96;flex-wrap:wrap;gap:8px}
+
+.rv{opacity:0;transform:translateY(26px);transition:opacity .9s,transform .9s}
+.rv.in{opacity:1;transform:none}
+
+@media(max-width:980px){
+ nav{padding:14px 16px;font-size:13px}nav a{margin-left:14px}
+ .hero{padding:96px 16px 20px}.intro{grid-template-columns:1fr;padding:56px 16px}
+ .duo{grid-template-columns:1fr}.cap{padding:8px 16px 0}
+ .steps{padding:56px 16px}.sgrid{grid-template-columns:1fr 1fr}.st{border-right:0;padding-left:0;border-bottom:1px solid #333}
+ .sec h2,.sec .lead{padding-left:16px;padding-right:16px}
+ .find,.mapg{grid-template-columns:1fr}.fl,.ml{border-right:0;border-bottom:1px solid #000}.fl .sticky{position:static}
+ .ml{min-height:0}#map{min-height:520px}
+ .rr{grid-template-columns:50px 1fr 90px;padding:18px 16px}.rr .pm{display:none}.rr .n{font-size:32px}.sc b{font-size:34px}
+ .rh{padding:20px 16px 10px}footer{padding:60px 16px 20px}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="#top">INFLUENCE.NETWORK</a>
+  <div><a href="#work">Work</a><a href="#find">Site finder</a><a href="#map-sec">Map</a></div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="tag">Soft power · Architecture · Global infrastructure</div>
+  <h1 class="mega">Sites that<br>shift opinion.</h1>
+</header>
+<figure class="ph" style="aspect-ratio:25/9"><img src="images/site-aerial.jpg" alt="Aerial view of the civic center and its surroundings" onerror="this.remove()"></figure>
+<div class="cap"><span>01 — Aerial view</span><span>Hadera</span></div>
+
+<section class="intro" id="work">
+  <div class="tag">About</div>
+  <p class="rv">A network of civic buildings, placed where public opinion is still open. This tool finds the cities, then the land worth building on.</p>
+</section>
+
+<figure class="ph" style="aspect-ratio:25/9"><img src="images/facade-aerial.jpg" alt="Street frontage seen from above" onerror="this.remove()"></figure>
+<div class="cap"><span>02 — Street frontage</span></div>
+<div class="duo" style="margin-top:28px">
+  <div><figure class="ph" style="aspect-ratio:1/1"><img src="images/court.jpg" alt="Covered public court" onerror="this.remove()"></figure><div class="cap"><span>03 — Public court</span></div></div>
+  <div><figure class="ph" style="aspect-ratio:1/1"><img src="images/detail.jpg" alt="Concrete facade detail" onerror="this.remove()"></figure><div class="cap"><span>04 — Facade detail</span></div></div>
+</div>
+
+<section class="black steps" style="margin-top:90px">
+  <h2 class="rv">How to build<br>influence.</h2>
+  <div class="sgrid">
+    <div class="st"><small>Identify</small><b>01</b><h3>Find the friction zone</h3><p>Locate the contested territory: political, cultural, social. Where is public opinion soft enough to move?</p></div>
+    <div class="st"><small>Select</small><b>02</b><h3>Choose your scale</h3><p>A pavilion for a moment. A shopfront for a neighborhood. A civic center for a city that needs an anchor.</p></div>
+    <div class="st"><small>Deploy</small><b>03</b><h3>Plant the structure</h3><p>Build with one design language: porous threshold, collective core, local materials.</p></div>
+    <div class="st"><small>Activate</small><b>04</b><h3>Let the space work</h3><p>The building is the container. What fills it is the argument.</p></div>
+  </div>
+</section>
+
+<div class="stack black" style="padding-top:6px">
+  <div><figure class="ph" style="aspect-ratio:25/9"><img src="images/amphitheater.jpg" alt="Assembly hall with red tiered seating" onerror="this.remove()"></figure><div class="cap"><span>05 — Assembly hall</span></div></div>
+  <div><figure class="ph" style="aspect-ratio:25/9"><img src="images/workshop.jpg" alt="Workshop with tables and 3D printers" onerror="this.remove()"></figure><div class="cap"><span>06 — Workshop</span></div></div>
+  <div style="padding-bottom:6px"><figure class="ph" style="aspect-ratio:16/9;background:#000"><img src="images/model.jpg" alt="Physical model of the building" onerror="this.remove()"></figure><div class="cap"><span>07 — Model</span></div></div>
+</div>
+
+<figure class="ph" style="aspect-ratio:25/9"><img src="images/courtyard.jpg" alt="Courtyard with sports court and trees" onerror="this.remove()"></figure>
+<div class="cap"><span>08 — Courtyard</span></div>
+
+<section class="sec" id="find">
+  <div class="tag" style="padding:0 28px;margin-bottom:12px">Step 01 and 02 — Identify, select</div>
+  <h2>Find the<br>friction zone.</h2>
+  <p class="lead">Set the parameters. The network ranks the cities where influence is still up for grabs. Distance to transit, center and main axes is set on the map below.</p>
+  <div class="find">
+    <aside class="fl"><div class="sticky">
+      <div class="grp"><div class="lab">01 Political split</div>
+        <div class="row">Max one-sided margin<span id="vDom">65%</span></div>
+        <div class="hint">Lower means only evenly split cities.</div>
+        <input type="range" id="sDom" min="50" max="90" value="65" step="1"></div>
+      <div class="grp"><div class="lab">02 Demographics</div>
+        <div class="row">Min. birth rate<span id="vBirth">2.5</span></div>
+        <div class="hint">Children per woman. National average 2.9.</div>
+        <input type="range" id="sBirth" min="1.5" max="6" value="2.5" step="0.1">
+        <div class="row" style="margin-top:14px">Min. youth<span id="vYouth">20%</span></div>
+        <div class="hint">Residents under 18.</div>
+        <input type="range" id="sYouth" min="15" max="55" value="20" step="1"></div>
+      <div class="grp"><div class="lab">03 Urban metrics</div>
+        <div class="row">Min. density</div>
+        <div class="seg" id="dens"><button class="on" data-v="0">Any</button><button data-v="4000">Mid</button><button data-v="8000">High</button></div>
+        <div class="row" style="margin-top:16px">Min. city size<span id="vPop">10,000</span></div>
+        <input type="range" id="sPop" min="10000" max="300000" value="10000" step="5000"></div>
+      <button class="reset" onclick="resetAll()">Reset all</button>
+    </div></aside>
+    <main class="fr" id="results"></main>
+  </div>
+</section>
+
+<section class="sec" id="map-sec">
+  <div class="tag" style="padding:0 28px;margin-bottom:12px">Step 03 — Deploy</div>
+  <h2>Map<br>the land.</h2>
+  <div class="mapg">
+    <aside class="ml">
+      <h3 id="mCity">—</h3><div class="d" id="mDesc"></div>
+      <div class="stats" id="mStats"></div>
+      <div class="tgs" id="base"></div>
+      <div class="tgs" id="toggles"></div>
+      <div class="tgs" id="ext"></div>
+      <div class="wts" id="wts"></div>
+      <div class="tabs" id="tabs">
+        <button class="on" data-t="sites">Sites</button><button data-t="transit">Transit</button><button data-t="public">Public</button><button data-t="axes">Axes</button>
+      </div>
+      <div class="lst" id="lc"></div>
+      <div id="detail"></div>
+      <div class="csw" id="citySw"></div>
+    </aside>
+    <div id="map" class="aerial"></div>
+  </div>
+</section>
+
+<section class="black manif" style="margin-top:100px">
+  <figure class="ph" style="aspect-ratio:16/9;background:#000"><img src="images/night.jpg" alt="The building at night" onerror="this.remove()"></figure>
+  <div class="cap"><span>09 — Night</span></div>
+  <div style="padding:70px 28px 100px">
+    <p class="rv">Power used to be taken.</p>
+    <p class="rv"><span>Now it is hosted.</span></p>
+    <p class="rv">Whoever builds the room writes the agenda.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="big">INFLUENCE.<br>NETWORK</div>
+  <div class="s"><span>Soft power · Architecture · Global infrastructure</span><span>Demo data. Verify before real-world use.</span></div>
+</footer>
+
+<script>
+const CITIES=[
+ {name:"Tel Aviv-Jaffa",pop:460613,density:8200,birthRate:1.9,youthPct:18,coalPct:22,dist:"Center"},
+ {name:"Jerusalem",pop:971800,density:7200,birthRate:3.9,youthPct:38,coalPct:55,dist:"Jerusalem"},
+ {name:"Haifa",pop:289258,density:5100,birthRate:2.1,youthPct:22,coalPct:38,dist:"North"},
+ {name:"Rishon LeZion",pop:267845,density:5800,birthRate:2.7,youthPct:25,coalPct:52,dist:"Center"},
+ {name:"Petah Tikva",pop:261034,density:6400,birthRate:2.9,youthPct:27,coalPct:55,dist:"Center"},
+ {name:"Ashdod",pop:240174,density:5900,birthRate:3.2,youthPct:30,coalPct:62,dist:"South"},
+ {name:"Netanya",pop:238565,density:6100,birthRate:2.8,youthPct:26,coalPct:56,dist:"Center"},
+ {name:"Beer Sheva",pop:220174,density:4800,birthRate:3.0,youthPct:28,coalPct:58,dist:"South"},
+ {name:"Bnei Brak",pop:219260,density:22000,birthRate:6.8,youthPct:52,coalPct:88,dist:"Center"},
+ {name:"Bat Yam",pop:158000,density:12500,birthRate:2.3,youthPct:22,coalPct:57,dist:"Center"},
+ {name:"Ramat Gan",pop:165000,density:9800,birthRate:2.1,youthPct:20,coalPct:44,dist:"Center"},
+ {name:"Ashkelon",pop:155000,density:3900,birthRate:3.0,youthPct:28,coalPct:65,dist:"South"},
+ {name:"Rehovot",pop:145000,density:5500,birthRate:2.8,youthPct:27,coalPct:51,dist:"Center"},
+ {name:"Beit Shemesh",pop:131000,density:4800,birthRate:4.5,youthPct:42,coalPct:72,dist:"Jerusalem"},
+ {name:"Herzliya",pop:101000,density:4200,birthRate:2.2,youthPct:22,coalPct:36,dist:"Center"},
+ {name:"Kfar Saba",pop:105000,density:5200,birthRate:2.6,youthPct:26,coalPct:47,dist:"Center"},
+ {name:"Holon",pop:198000,density:9200,birthRate:2.3,youthPct:22,coalPct:53,dist:"Center"},
+ {name:"Modi'in",pop:112000,density:4100,birthRate:2.6,youthPct:30,coalPct:40,dist:"Center"},
+ {name:"Lod",pop:85000,density:3800,birthRate:3.8,youthPct:35,coalPct:58,dist:"Center"},
+ {name:"Ramla",pop:80000,density:3500,birthRate:3.5,youthPct:34,coalPct:60,dist:"Center"},
+ {name:"Acre",pop:50000,density:3200,birthRate:3.3,youthPct:33,coalPct:48,dist:"North"},
+ {name:"Hadera",pop:100631,density:3000,birthRate:3.0,youthPct:24,coalPct:58,dist:"Haifa/Center"},
+ {name:"Rahat",pop:80000,density:3900,birthRate:5.2,youthPct:48,coalPct:null,dist:"South"},
+ {name:"Nazareth",pop:78000,density:4100,birthRate:3.1,youthPct:35,coalPct:null,dist:"North"},
+ {name:"Umm al-Fahm",pop:58000,density:3000,birthRate:3.8,youthPct:40,coalPct:null,dist:"North"},
+ {name:"Afula",pop:58000,density:4100,birthRate:2.9,youthPct:28,coalPct:63,dist:"North"},
+ {name:"Karmiel",pop:47000,density:3600,birthRate:2.5,youthPct:26,coalPct:49,dist:"North"},
+ {name:"Nahariya",pop:60000,density:4200,birthRate:2.4,youthPct:24,coalPct:48,dist:"North"},
+ {name:"Kiryat Gat",pop:62000,density:3600,birthRate:3.1,youthPct:30,coalPct:64,dist:"South"},
+ {name:"Nes Ziona",pop:59000,density:5200,birthRate:2.5,youthPct:25,coalPct:46,dist:"Center"},
+ {name:"Ra'anana",pop:80000,density:4800,birthRate:2.4,youthPct:25,coalPct:41,dist:"Center"},
+ {name:"Givatayim",pop:60000,density:14000,birthRate:1.9,youthPct:19,coalPct:19,dist:"Center"},
+ {name:"Yavne",pop:52000,density:4600,birthRate:2.8,youthPct:28,coalPct:55,dist:"Center"},
+ {name:"Sderot",pop:30000,density:3400,birthRate:3.0,youthPct:30,coalPct:68,dist:"South"},
+ {name:"Netivot",pop:35000,density:2800,birthRate:3.5,youthPct:35,coalPct:74,dist:"South"}
+];
+
+const CITY_DATA={
+ "Hadera":{lat:32.4340,lng:34.9190,zoom:13,
+  desc:"Concept map. City area, axes, transit and candidate zones are illustrative, not surveyed.",
+  boundary:[[32.4720,34.9000],[32.4720,34.9500],[32.4420,34.9650],[32.4050,34.9500],[32.4000,34.9050],[32.4350,34.8850]],
+  transit:[{kind:"rail",lat:32.4440,lng:34.9000,name:"Hadera West Station",sub:"Israel Railways (approx. location)"},
+           {kind:"bus",lat:32.4350,lng:34.9230,name:"Central Bus Station",sub:"City and regional lines (approx. location)"}],
+  public:[{lat:32.4340,lng:34.9190,name:"City Hall area",sub:"Civic center (approx. location)"},{lat:32.4370,lng:34.9140,name:"Old market area",sub:"Pedestrian activity (approx. location)"}],
+  axes:[{name:"Route 4 (approx.)",type:"main",coords:[[32.470,34.915],[32.450,34.918],[32.434,34.920],[32.415,34.922],[32.395,34.925]]},
+        {name:"Route 65 (approx.)",type:"main",coords:[[32.432,34.880],[32.434,34.920],[32.440,34.960],[32.445,35.000]]},
+        {name:"Coastal rail (approx.)",type:"pedestrian",coords:[[32.480,34.895],[32.450,34.897],[32.420,34.900],[32.390,34.903]]}],
+  zones:[
+   {name:"Station-adjacent lots",kind:"Rail-side vacant lots",ha:1.4,sw:55,yo:43,gr:3.8,poly:[[32.4455,34.8985],[32.4455,34.9020],[32.4425,34.9025],[32.4420,34.8990]]},
+   {name:"Route 4 south lots",kind:"Former workshops and yards",ha:1.1,sw:58,yo:41,gr:3.6,poly:[[32.4175,34.9210],[32.4175,34.9255],[32.4148,34.9258],[32.4146,34.9215]]},
+   {name:"Eastern industrial zone",kind:"Aging industrial estate",ha:3.2,sw:52,yo:38,gr:3.4,poly:[[32.4325,34.9460],[32.4328,34.9545],[32.4275,34.9550],[32.4272,34.9465]]},
+   {name:"Stream bank yards",kind:"Storage yards on the stream",ha:0.6,sw:61,yo:36,gr:2.7,poly:[[32.4430,34.9315],[32.4430,34.9345],[32.4412,34.9348],[32.4410,34.9318]]},
+   {name:"Old market area",kind:"Vacant market grounds",ha:0.25,sw:47,yo:33,gr:2.1,poly:[[32.4376,34.9132],[32.4376,34.9150],[32.4364,34.9151],[32.4363,34.9133]]},
+   {name:"Northern warehouses",kind:"Logistics and cold storage",ha:2.1,sw:44,yo:35,gr:3.0,poly:[[32.4620,34.9145],[32.4622,34.9195],[32.4585,34.9198],[32.4583,34.9148]]},
+   {name:"Quarry edge",kind:"Disused quarry margin",ha:4.0,sw:63,yo:37,gr:3.3,poly:[[32.4275,34.9365],[32.4278,34.9440],[32.4225,34.9442],[32.4222,34.9368]]}
+  ]},
+ "Rehovot":{lat:31.8928,lng:34.8113,zoom:14,
+  desc:"Central city. Research hub near the Weizmann Institute.",
+  transit:[{lat:31.8932,lng:34.8078,name:"Rehovot Train Station",sub:"Israel
